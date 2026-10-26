@@ -195,21 +195,21 @@ export default function FeaturedFavourites() {
         tl.to(hairRef.current?.querySelector(".parallax-target") || hairRef.current, { y: 15 }, 0.4);
         tl.to(fashionRef.current?.querySelector(".parallax-target") || fashionRef.current, { y: -15 }, 0.7);
       } else {
-        // Mobile lightweight scroll animations
-        const cards = [heroRef.current, hairRef.current, giftsRef.current, fashionRef.current];
-        cards.forEach((card) => {
-          if (!card) return;
+        // Mobile lightweight scroll animations targeting mobile cards
+        const mobileCards = sectionRef.current?.querySelectorAll(".mobile-featured-card");
+        mobileCards?.forEach((card) => {
           gsap.fromTo(
             card,
-            { opacity: 0, y: 40, scale: 0.96 },
+            { opacity: 0, y: 30, scale: 0.97 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: 0.8,
+              duration: 0.6,
+              ease: "power2.out",
               scrollTrigger: {
                 trigger: card,
-                start: "top 85%",
+                start: "top 88%",
                 toggleActions: "play none none reverse",
               },
             }
@@ -465,43 +465,68 @@ export default function FeaturedFavourites() {
             {FEATURED_ITEMS.sort((a, b) => a.mobileOrder - b.mobileOrder).map((item) => (
               <div
                 key={item.id}
-                className={`group cursor-pointer rounded-2xl overflow-hidden bg-[#1A0D11] border ${
+                className={`mobile-featured-card rounded-2xl overflow-hidden bg-[#1A0D11] border ${
                   item.id === "item-earrings"
-                    ? "border-[#D6B06A] shadow-2xl"
+                    ? "border-[#D6B06A] shadow-[0_10px_30px_rgba(214,176,106,0.15)]"
                     : "border-white/10 shadow-lg"
                 }`}
-                onClick={() => setActiveModal(item)}
               >
-                <div className={`${item.id === "item-earrings" ? "aspect-[4/3]" : "aspect-[3/4]"} relative overflow-hidden`}>
+                <div
+                  className={`${item.id === "item-earrings" ? "aspect-[16/11]" : "aspect-[4/3]"} relative overflow-hidden cursor-pointer`}
+                  onClick={() => setActiveModal(item)}
+                >
                   <img
                     src={item.src}
                     alt={item.headline}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0F080A] via-[#0F080A]/30 to-transparent" />
 
-                  <div className="absolute inset-0 p-6 flex flex-col justify-between z-10">
-                    <span className={`inline-block self-start text-xs font-sans tracking-widest uppercase px-3 py-1 rounded-full ${
+                  <div className="absolute top-3 left-3 z-10">
+                    <span className={`inline-block text-[11px] font-sans tracking-widest uppercase px-3 py-1 rounded-full ${
                       item.id === "item-earrings"
                         ? "bg-[#D6B06A] text-[#0F080A] font-semibold"
                         : "bg-[#0F080A]/80 text-[#D6B06A] border border-[#D6B06A]/30"
                     }`}>
                       {item.category}
                     </span>
+                  </div>
 
-                    <div>
-                      <h3 className="font-serif text-2xl text-white mb-1">
-                        {item.headline}
-                      </h3>
-                      <p className="text-xs text-[#D8C7B8]/80 font-sans line-clamp-2 mb-3">
-                        {item.description}
-                      </p>
-                      <div className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#D6B06A] font-medium">
-                        <span>Discover {item.category}</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </div>
-                    </div>
+                  <div className="absolute bottom-3 left-3 right-3 z-10">
+                    <p className="text-[10px] uppercase font-sans tracking-[0.2em] text-[#D6B06A] mb-0.5">
+                      {item.tagline}
+                    </p>
+                    <h3 className="font-serif text-xl sm:text-2xl text-white font-medium leading-snug">
+                      {item.headline}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Mobile Card Bottom Content & Actions */}
+                <div className="p-4 bg-[#140A0D]">
+                  <p className="text-xs text-[#D8C7B8]/80 font-sans line-clamp-2 mb-3 font-light leading-relaxed">
+                    {item.description}
+                  </p>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+                    <button
+                      onClick={() => setActiveModal(item)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/5 border border-white/10 text-white font-sans text-xs tracking-wider uppercase active:scale-95 transition-all"
+                    >
+                      <span>Details</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#D6B06A]" />
+                    </button>
+
+                    <a
+                      href={productWa(item.waQuery) || "#visit"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] font-sans text-xs font-medium tracking-wide active:scale-95 transition-all"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -512,22 +537,25 @@ export default function FeaturedFavourites() {
 
       {/* LUXURY EXPANDED EDITORIAL DETAIL MODAL */}
       {activeModal && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/85 backdrop-blur-xl animate-in fade-in duration-300">
+        <div 
+          className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 md:p-10 bg-black/85 backdrop-blur-xl animate-in fade-in duration-300"
+          onClick={() => setActiveModal(null)}
+        >
           <div
-            className="relative w-full max-w-4xl bg-[#140A0D] text-[#FBF6EC] border border-[#D6B06A]/40 rounded-3xl overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.95)] grid md:grid-cols-2 max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-4xl bg-[#140A0D] text-[#FBF6EC] border border-[#D6B06A]/40 rounded-3xl overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.95)] grid md:grid-cols-2 max-h-[90vh] md:max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-[#0F080A]/80 border border-white/20 text-white flex items-center justify-center hover:bg-[#D6B06A] hover:text-[#0F080A] transition-colors"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0F080A]/90 border border-white/20 text-white flex items-center justify-center hover:bg-[#D6B06A] hover:text-[#0F080A] active:scale-90 transition-all"
               aria-label="Close detail modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
             {/* Left Image Column */}
-            <div className="relative min-h-[300px] md:min-h-[460px] bg-black">
+            <div className="relative min-h-[220px] sm:min-h-[280px] md:min-h-[460px] bg-black">
               <img
                 src={activeModal.src}
                 alt={activeModal.headline}
@@ -537,30 +565,30 @@ export default function FeaturedFavourites() {
             </div>
 
             {/* Right Content Column */}
-            <div className="p-8 sm:p-10 flex flex-col justify-between">
+            <div className="p-5 sm:p-8 md:p-10 flex flex-col justify-between">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-sans uppercase tracking-[0.25em] text-[#D6B06A] mb-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-[0.25em] text-[#D6B06A] mb-2">
                   <Sparkles className="w-3.5 h-3.5" />
                   {activeModal.category} COLLECTION
                 </span>
 
-                <h3 className="font-serif text-3xl sm:text-4xl text-white mb-3 leading-tight">
+                <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white mb-2 leading-tight">
                   {activeModal.headline}
                 </h3>
 
-                <p className="text-sm text-[#D8C7B8]/90 font-sans font-light leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-[#D8C7B8]/90 font-sans font-light leading-relaxed mb-5">
                   {activeModal.description}
                 </p>
 
                 {/* Collection Highlights */}
                 <div className="mb-6">
-                  <h4 className="text-xs font-sans uppercase tracking-widest text-[#D6B06A] mb-3 font-semibold">
+                  <h4 className="text-[11px] font-sans uppercase tracking-widest text-[#D6B06A] mb-2.5 font-semibold">
                     Highlights
                   </h4>
-                  <ul className="space-y-2">
+                  <ul className="space-y-1.5">
                     {activeModal.highlights.map((h, i) => (
                       <li key={i} className="flex items-center gap-2 text-xs text-[#E5D7CC] font-sans">
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#D6B06A]" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#D6B06A] shrink-0" />
                         <span>{h}</span>
                       </li>
                     ))}
@@ -569,21 +597,21 @@ export default function FeaturedFavourites() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+              <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
                 <a
                   href={productWa(activeModal.waQuery) || "#visit"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#25D366] text-white font-sans text-xs font-semibold uppercase tracking-widest hover:bg-[#1ebd59] transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#25D366] text-white font-sans text-xs font-semibold uppercase tracking-widest hover:bg-[#1ebd59] active:scale-95 transition-all"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Enquire Stock</span>
+                  <span>Enquire on WhatsApp</span>
                 </a>
 
                 <a
                   href="#visit"
                   onClick={() => setActiveModal(null)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#D6B06A] text-[#0F080A] font-sans text-xs font-semibold uppercase tracking-widest hover:bg-white transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#D6B06A] text-[#0F080A] font-sans text-xs font-semibold uppercase tracking-widest hover:bg-white active:scale-95 transition-all"
                 >
                   <MapPin className="w-4 h-4" />
                   <span>Visit Store</span>

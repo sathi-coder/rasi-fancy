@@ -19,6 +19,8 @@
 import { useEffect, useRef, type FC } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, Sparkles, MessageCircle } from "lucide-react";
+import { productWa } from "@/lib/whatsapp";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -31,6 +33,7 @@ function useGSAP(
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
     const ctx = gsap.context(cb, root);
     return () => ctx.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -874,20 +877,155 @@ const CategoryGrid: FC = () => {
   );
 };
 
+// ─── Mobile Optimized Visual Feed ──────────────────────────────────────────
+
+const MOBILE_STORIES = [
+  {
+    tag: "HERITAGE BANGLES",
+    title: "Gold Detail & Artisan Filigree",
+    desc: "Intricately embossed traditional bangles layered for celebrations and festive occasions.",
+    img: "img01-bangles-closeup.jpg",
+    waQuery: "Traditional Gold Bangles Collection",
+  },
+  {
+    tag: "EVERYDAY ELEGANCE",
+    title: "Grace in Every Movement",
+    desc: "Lightweight, comfortable pieces designed for effortless daily wear and modern styling.",
+    img: "img02-bangles-worn.jpg",
+    waQuery: "Everyday Wear Bangles and Bracelets",
+  },
+  {
+    tag: "FESTIVE TRADITIONS",
+    title: "Crimson & Radiant Gold",
+    desc: "Warm silk accents paired with rich heritage gold inlays for bridal and festive events.",
+    img: "img03-red-gold.jpg",
+    waQuery: "Festive Red and Gold Jewellery Collection",
+  },
+  {
+    tag: "PLAYFUL ACCENTS",
+    title: "Pastels & Contemporary Tones",
+    desc: "Enamel bangles and pastel accessories that bring modern color to any attire.",
+    img: "img04-colorful.jpg",
+    waQuery: "Pastel Bangles and Modern Accessories",
+  },
+  {
+    tag: "STATEMENT CHOKERS",
+    title: "Royal Necklace Craftsmanship",
+    desc: "Handcrafted choker and necklace ensembles with delicate emerald and ruby tone stones.",
+    img: "img05-necklace.jpg",
+    waQuery: "Traditional Necklace and Choker Sets",
+  },
+  {
+    tag: "ARTISAN DROPS",
+    title: "Jhumkas & Festive Earrings",
+    desc: "Classic bells, filigree studs, and cascading pearl drops for statement charm.",
+    img: "img06-earrings.jpg",
+    waQuery: "Jhumkas and Hanging Earrings Collection",
+  },
+  {
+    tag: "TIMELESS PEARLS",
+    title: "Lustrous Pearl Creations",
+    desc: "Subtle, iridescent pearl strands and accessories celebrating refined sophistication.",
+    img: "img07-pearl.jpg",
+    waQuery: "Pearl Jewellery and Accessories",
+  },
+];
+
+const MobileStoryFeed: FC = () => {
+  return (
+    <section className="bg-[#0A0406] px-5 py-12 text-[#FBF6EC] border-t border-white/5">
+      <div className="text-center mb-8">
+        <span className="inline-flex items-center gap-1.5 text-xs font-sans uppercase tracking-[0.25em] text-[#D6B06A] mb-2">
+          <Sparkles className="w-3.5 h-3.5" />
+          The Visual Journal
+        </span>
+        <h2 className="font-serif text-3xl text-white font-light">
+          Crafted For <span className="italic text-[#D6B06A]">Celebration</span>
+        </h2>
+        <p className="text-xs text-[#D8C7B8]/80 font-sans mt-2 max-w-xs mx-auto">
+          Swipe or scroll through our genuine in-store showcase.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-6 max-w-md mx-auto">
+        {MOBILE_STORIES.map((s, idx) => (
+          <div
+            key={idx}
+            className="rounded-2xl overflow-hidden bg-[#160B0E] border border-white/10 shadow-xl"
+          >
+            <div className="aspect-[4/3] relative overflow-hidden">
+              <img
+                src={IMG(s.img)}
+                alt={s.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F080A] via-[#0F080A]/20 to-transparent opacity-90" />
+              <div className="absolute top-3 left-3">
+                <span className="text-[10px] uppercase font-sans tracking-widest text-[#0F080A] bg-[#D6B06A] font-semibold px-2.5 py-1 rounded-full shadow-md">
+                  {s.tag}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-5">
+              <h3 className="font-serif text-xl text-white mb-1.5">
+                {s.title}
+              </h3>
+              <p className="text-xs text-[#D8C7B8]/80 font-sans font-light leading-relaxed mb-4">
+                {s.desc}
+              </p>
+
+              <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                <a
+                  href={productWa(s.waQuery) || "#visit"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] text-xs font-sans font-medium hover:bg-[#25D366]/30 active:scale-95 transition-all"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Enquire Stock</span>
+                </a>
+
+                <a
+                  href="#visit"
+                  className="inline-flex items-center gap-1 text-xs text-[#D6B06A] font-sans uppercase tracking-wider hover:underline"
+                >
+                  <span>In Store</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 // ─── Root export ──────────────────────────────────────────────────────────────
 
 export default function ImageStory() {
   return (
     <div id="story" className="relative">
-      <Scene01 />
-      <Bridge01 />
-      <Scene02 />
-      <Scene03 />
-      <Scene04 />
-      <Scene05 />
-      <Scene06 />
-      <Scene07 />
-      <CollectionBridge />
+      {/* Desktop View: Full 7 Pinned Cinematic Scenes */}
+      <div className="hidden md:block">
+        <Scene01 />
+        <Bridge01 />
+        <Scene02 />
+        <Scene03 />
+        <Scene04 />
+        <Scene05 />
+        <Scene06 />
+        <Scene07 />
+        <CollectionBridge />
+      </div>
+
+      {/* Mobile View: High-Performance Portable Story Feed */}
+      <div className="block md:hidden">
+        <MobileStoryFeed />
+      </div>
+
       <CategoryGrid />
     </div>
   );
