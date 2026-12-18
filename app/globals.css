@@ -8,91 +8,43 @@ html {
 }
 
 body {
-  background: #FBF6EC;
-  color: #2A2124;
+  background-color: #FAF7F2;
+  color: #22201E;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
 }
 
-/* Touch optimization for mobile */
 button,
 a {
   touch-action: manipulation;
 }
 
 :focus-visible {
-  outline: 2px solid #6B1526;
+  outline: 2px solid #4A1C2F;
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-@keyframes bar {
-  from { width: 0; }
-  to { width: 100%; }
+/* Subtle scroll reveal helper */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
-}
-
-/* Cinematic image story base styles */
-#story section {
-  will-change: transform;
-}
-#story .sticky {
-  will-change: transform;
-}
-
-/* GPU layer promotion for animated images */
-.s01-img,
-.s02-img,
-.s03-img,
-.s04-img,
-.s05-img,
-.s06-img,
-.s07-img {
-  will-change: transform, filter, opacity;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-/* Scroll progress indicator line */
-.scroll-line {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  z-index: 999;
-  background: linear-gradient(90deg, #B8924A, #D6B06A);
-  transform-origin: left;
-  will-change: transform;
-}
-
-/* Utility to hide scrollbars while maintaining scroll functionality */
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
